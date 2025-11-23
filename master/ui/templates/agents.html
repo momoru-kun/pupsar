@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Агенты - Pupsar CI/CD{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Агенты</h1>
+
+<div class="card">
+    {% if agents %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Имя</th>
+                <th>Статус</th>
+                <th>Последний heartbeat</th>
+                <th>Создан</th>
+                <th>Возможности</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for agent in agents %}
+            <tr>
+                <td>{{ agent.id }}</td>
+                <td><strong>{{ agent.name }}</strong></td>
+                <td><span class="status status-{{ agent.status.value }}">{{ agent.status.value }}</span></td>
+                <td>{{ agent.last_heartbeat.strftime('%Y-%m-%d %H:%M:%S') if agent.last_heartbeat else '-' }}</td>
+                <td>{{ agent.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    {% if agent.capabilities %}
+                    <small>
+                        {% for key, value in agent.capabilities.items() %}
+                        <div>{{ key }}: {{ value }}</div>
+                        {% endfor %}
+                    </small>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Нет зарегистрированных агентов. Запустите агент для начала работы.</p>
+    {% endif %}
+</div>
+
+<script>
+    // Автообновление страницы каждые 10 секунд
+    setTimeout(function() {
+        location.reload();
+    }, 10000);
+</script>
+{% endblock %}
+

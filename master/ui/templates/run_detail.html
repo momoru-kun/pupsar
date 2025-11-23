@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Run #{{ run.id }} - Pupsar CI/CD{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Run #{{ run.id }}</h1>
+
+<div class="card">
+    <h2>Информация о запуске</h2>
+    <p><strong>Пайплайн:</strong> <a href="/ui/pipelines/{{ run.pipeline.id }}" class="link">{{ run.pipeline.name }}</a></p>
+    <p><strong>Статус:</strong> <span class="status status-{{ run.status.value }}">{{ run.status.value }}</span></p>
+    <p><strong>Триггер:</strong> {{ run.triggered_by or 'manual' }}</p>
+    <p><strong>Ветка:</strong> {{ run.branch or '-' }}</p>
+    <p><strong>Коммит:</strong> {{ run.commit_sha or '-' }}</p>
+    <p><strong>Создан:</strong> {{ run.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    {% if run.started_at %}
+    <p><strong>Запущен:</strong> {{ run.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    {% endif %}
+    {% if run.finished_at %}
+    <p><strong>Завершен:</strong> {{ run.finished_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+    <p><strong>Длительность:</strong> {{ (run.finished_at - run.started_at).total_seconds() if run.started_at else '-' }} секунд</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Jobs</h2>
+    {% if run.jobs %}
+    {% for job in run.jobs %}
+    <div class="card" style="margin-bottom: 1rem;">
+        <h3>{{ job.name }}</h3>
+        <p><strong>Статус:</strong> <span class="status status-{{ job.status.value }}">{{ job.status.value }}</span></p>
+        {% if job.agent %}
+        <p><strong>Агент:</strong> {{ job.agent.name }}</p>
+        {% endif %}
+        {% if job.started_at %}
+        <p><strong>Запущен:</strong> {{ job.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        {% endif %}
+        {% if job.finished_at %}
+        <p><strong>Завершен:</strong> {{ job.finished_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        {% endif %}
+        {% if job.error_message %}
+        <p style="color: #f44336;"><strong>Ошибка:</strong> {{ job.error_message }}</p>
+        {% endif %}
+        
+        {% if job.logs %}
+        <h4>Логи:</h4>
+        <div class="logs">{{ job.logs }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <p>Нет jobs для этого запуска</p>
+    {% endif %}
+</div>
+
+<script>
+    // Автообновление страницы для активных запусков
+    {% if run.status.value in ['pending', 'running'] %}
+    setTimeout(function() {
+        location.reload();
+    }, 5000);
+    {% endif %}
+</script>
+{% endblock %}
+

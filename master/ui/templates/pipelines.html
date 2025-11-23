@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Пайплайны - Pupsar CI/CD{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Пайплайны</h1>
+
+<div class="card">
+    {% if pipelines %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Статус</th>
+                <th>Репозиторий</th>
+                <th>Jobs</th>
+                <th>Создан</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pipeline in pipelines %}
+            <tr>
+                <td>{{ pipeline.id }}</td>
+                <td><a href="/ui/pipelines/{{ pipeline.id }}" class="link"><strong>{{ pipeline.name }}</strong></a></td>
+                <td><span class="status status-{{ pipeline.status.value }}">{{ pipeline.status.value }}</span></td>
+                <td>{{ pipeline.repository_url or '-' }}</td>
+                <td>{{ pipeline.config.jobs|length if pipeline.config.jobs else 0 }}</td>
+                <td>{{ pipeline.created_at.strftime('%Y-%m-%d') }}</td>
+                <td><a href="/ui/pipelines/{{ pipeline.id }}" class="link">Детали</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Пайплайны не найдены. Создайте первый пайплайн через API.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

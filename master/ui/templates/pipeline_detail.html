@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pipeline.name }} - Pupsar CI/CD{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">{{ pipeline.name }}</h1>
+
+<div class="card">
+    <h2>Информация</h2>
+    <p><strong>Статус:</strong> <span class="status status-{{ pipeline.status.value }}">{{ pipeline.status.value }}</span></p>
+    <p><strong>Репозиторий:</strong> {{ pipeline.repository_url or '-' }}</p>
+    <p><strong>Создан:</strong> {{ pipeline.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    <p><strong>Обновлен:</strong> {{ pipeline.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+</div>
+
+<div class="card">
+    <h2>Конфигурация</h2>
+    {% if pipeline.config.jobs %}
+    <h3>Jobs:</h3>
+    <ul>
+        {% for job in pipeline.config.jobs %}
+        <li>
+            <strong>{{ job.name }}</strong>
+            {% if job.depends_on %}
+                (зависит от: {{ job.depends_on|join(', ') }})
+            {% endif %}
+            <ul>
+                {% for step in job.steps %}
+                <li><code>{{ step.run }}</code></li>
+                {% endfor %}
+            </ul>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>Конфигурация jobs не найдена</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>История запусков</h2>
+    {% if runs %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Статус</th>
+                <th>Триггер</th>
+                <th>Ветка</th>
+                <th>Коммит</th>
+                <th>Дата</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for run in runs %}
+            <tr>
+                <td>#{{ run.id }}</td>
+                <td><span class="status status-{{ run.status.value }}">{{ run.status.value }}</span></td>
+                <td>{{ run.triggered_by or 'manual' }}</td>
+                <td>{{ run.branch or '-' }}</td>
+                <td>{{ run.commit_sha[:7] if run.commit_sha else '-' }}</td>
+                <td>{{ run.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td><a href="/ui/runs/{{ run.id }}" class="link">Детали</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Нет запусков для этого пайплайна</p>
+    {% endif %}
+</div>
+{% endblock %}
+

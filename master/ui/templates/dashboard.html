@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Дашборд - Pupsar CI/CD{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Дашборд</h1>
+
+<div class="grid">
+    <div class="stat-card">
+        <h3>Всего пайплайнов</h3>
+        <div class="value">{{ pipelines|length }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Активных агентов</h3>
+        <div class="value">{{ agents|selectattr('status.value', 'equalto', 'online')|list|length }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Недавних запусков</h3>
+        <div class="value">{{ recent_runs|length }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Последние запуски</h2>
+    {% if recent_runs %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Пайплайн</th>
+                <th>Статус</th>
+                <th>Триггер</th>
+                <th>Ветка</th>
+                <th>Дата</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for run in recent_runs %}
+            <tr>
+                <td>#{{ run.id }}</td>
+                <td><a href="/ui/pipelines/{{ run.pipeline_id }}" class="link">{{ run.pipeline.name }}</a></td>
+                <td><span class="status status-{{ run.status.value }}">{{ run.status.value }}</span></td>
+                <td>{{ run.triggered_by or 'manual' }}</td>
+                <td>{{ run.branch or '-' }}</td>
+                <td>{{ run.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td><a href="/ui/runs/{{ run.id }}" class="link">Детали</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Нет запусков</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Пайплайны</h2>
+    {% if pipelines %}
+    <table>
+        <thead>
+            <tr>
+                <th>Название</th>
+                <th>Статус</th>
+                <th>Репозиторий</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pipeline in pipelines %}
+            <tr>
+                <td><a href="/ui/pipelines/{{ pipeline.id }}" class="link">{{ pipeline.name }}</a></td>
+                <td><span class="status status-{{ pipeline.status.value }}">{{ pipeline.status.value }}</span></td>
+                <td>{{ pipeline.repository_url or '-' }}</td>
+                <td><a href="/ui/pipelines/{{ pipeline.id }}" class="link">Детали</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Нет пайплайнов</p>
+    {% endif %}
+</div>
+{% endblock %}
+
